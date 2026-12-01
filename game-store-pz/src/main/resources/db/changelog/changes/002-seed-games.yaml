@@ -1,0 +1,190 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-seed-games
+      author: larionov
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: "0"
+            sql: SELECT COUNT(*) FROM games
+      changes:
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: title, value: "Hollow Knight"}
+              - column: {name: studio, value: "Team Cherry"}
+              - column: {name: genre, value: "Метроїдванія"}
+              - column: {name: price, valueNumeric: 299}
+              - column: {name: release_year, valueNumeric: 2017}
+              - column: {name: description, value: "Подорож королівством Галлоунест"}
+              - column: {name: platform, value: "PC"}
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: title, value: "Hades"}
+              - column: {name: studio, value: "Supergiant Games"}
+              - column: {name: genre, value: "Роглайт"}
+              - column: {name: price, valueNumeric: 499}
+              - column: {name: release_year, valueNumeric: 2020}
+              - column: {name: description, value: "Втеча з підземного світу"}
+              - column: {name: platform, value: "Nintendo Switch"}
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: title, value: "Celeste"}
+              - column: {name: studio, value: "Matt Makes Games"}
+              - column: {name: genre, value: "Платформер"}
+              - column: {name: price, valueNumeric: 349}
+              - column: {name: release_year, valueNumeric: 2018}
+              - column: {name: description, value: "Підйом на вершину гори"}
+              - column: {name: platform, value: "PC"}
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: title, value: "Stardew Valley"}
+              - column: {name: studio, value: "ConcernedApe"}
+              - column: {name: genre, value: "Симулятор ферми"}
+              - column: {name: price, valueNumeric: 279}
+              - column: {name: release_year, valueNumeric: 2016}
+              - column: {name: description, value: "Відновлення ферми та знайомство з мешканцями долини"}
+              - column: {name: platform, value: "Android"}
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: title, value: "Outer Wilds"}
+              - column: {name: studio, value: "Mobius Digital"}
+              - column: {name: genre, value: "Пригоди"}
+              - column: {name: price, valueNumeric: 549}
+              - column: {name: release_year, valueNumeric: 2019}
+              - column: {name: description, value: "Дослідження планет у часовій петлі"}
+              - column: {name: platform, value: "PC"}
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: title, value: "Dead Cells"}
+              - column: {name: studio, value: "Motion Twin"}
+              - column: {name: genre, value: "Роглайт"}
+              - column: {name: price, valueNumeric: 429}
+              - column: {name: release_year, valueNumeric: 2018}
+              - column: {name: description, value: "Бої на проклятому острові"}
+              - column: {name: platform, value: "PC"}
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: title, value: "Terraria"}
+              - column: {name: studio, value: "Re-Logic"}
+              - column: {name: genre, value: "Пісочниця"}
+              - column: {name: price, valueNumeric: 229}
+              - column: {name: release_year, valueNumeric: 2011}
+              - column: {name: description, value: "Будівництво та дослідження підземель"}
+              - column: {name: platform, value: "PC"}
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: title, value: "Portal 2"}
+              - column: {name: studio, value: "Valve"}
+              - column: {name: genre, value: "Головоломка"}
+              - column: {name: price, valueNumeric: 269}
+              - column: {name: release_year, valueNumeric: 2011}
+              - column: {name: description, value: "Експерименти з порталами"}
+              - column: {name: platform, value: "PC"}
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: title, value: "Slay the Spire"}
+              - column: {name: studio, value: "Mega Crit"}
+              - column: {name: genre, value: "Роглайт"}
+              - column: {name: price, valueNumeric: 449}
+              - column: {name: release_year, valueNumeric: 2019}
+              - column: {name: description, value: "Карткові бої у вежі"}
+              - column: {name: platform, value: "Android"}
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: title, value: "Cuphead"}
+              - column: {name: studio, value: "Studio MDHR"}
+              - column: {name: genre, value: "Платформер"}
+              - column: {name: price, valueNumeric: 399}
+              - column: {name: release_year, valueNumeric: 2017}
+              - column: {name: description, value: "Бої в стилі класичної анімації"}
+              - column: {name: platform, value: "Nintendo Switch"}
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: title, value: "Disco Elysium"}
+              - column: {name: studio, value: "ZA/UM"}
+              - column: {name: genre, value: "Рольова"}
+              - column: {name: price, valueNumeric: 579}
+              - column: {name: release_year, valueNumeric: 2019}
+              - column: {name: description, value: "Детективне розслідування у Ревашолі"}
+              - column: {name: platform, value: "PC"}
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: title, value: "Into the Breach"}
+              - column: {name: studio, value: "Subset Games"}
+              - column: {name: genre, value: "Стратегія"}
+              - column: {name: price, valueNumeric: 329}
+              - column: {name: release_year, valueNumeric: 2018}
+              - column: {name: description, value: "Покрокові бої з велетенськими істотами"}
+              - column: {name: platform, value: "Nintendo Switch"}
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: title, value: "FTL"}
+              - column: {name: studio, value: "Subset Games"}
+              - column: {name: genre, value: "Стратегія"}
+              - column: {name: price, valueNumeric: 249}
+              - column: {name: release_year, valueNumeric: 2012}
+              - column: {name: description, value: "Керування екіпажем космічного корабля"}
+              - column: {name: platform, value: "PC"}
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: title, value: "Bastion"}
+              - column: {name: studio, value: "Supergiant Games"}
+              - column: {name: genre, value: "Рольова"}
+              - column: {name: price, valueNumeric: 269}
+              - column: {name: release_year, valueNumeric: 2011}
+              - column: {name: description, value: "Подорож світом після катастрофи"}
+              - column: {name: platform, value: "PC"}
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: title, value: "Transistor"}
+              - column: {name: studio, value: "Supergiant Games"}
+              - column: {name: genre, value: "Рольова"}
+              - column: {name: price, valueNumeric: 319}
+              - column: {name: release_year, valueNumeric: 2014}
+              - column: {name: description, value: "Бої у футуристичному місті"}
+              - column: {name: platform, value: "PC"}
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: title, value: "A Short Hike"}
+              - column: {name: studio, value: "Adam Robinson-Yu"}
+              - column: {name: genre, value: "Пригоди"}
+              - column: {name: price, valueNumeric: 199}
+              - column: {name: release_year, valueNumeric: 2019}
+              - column: {name: description, value: "Прогулянка островом і підйом на гору"}
+              - column: {name: platform, value: "Nintendo Switch"}
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: title, value: "Dredge"}
+              - column: {name: studio, value: "Black Salt Games"}
+              - column: {name: genre, value: "Пригоди"}
+              - column: {name: price, valueNumeric: 529}
+              - column: {name: release_year, valueNumeric: 2023}
+              - column: {name: description, value: "Риболовля серед таємничих островів"}
+              - column: {name: platform, value: "PC"}
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: title, value: "Inscryption"}
+              - column: {name: studio, value: "Daniel Mullins Games"}
+              - column: {name: genre, value: "Роглайт"}
+              - column: {name: price, valueNumeric: 459}
+              - column: {name: release_year, valueNumeric: 2021}
+              - column: {name: description, value: "Карткова гра в лісовій хатині"}
+              - column: {name: platform, value: "PC"}

@@ -2,6 +2,8 @@ package com.ua.gamestore.repository.jpa;
 
 import com.ua.gamestore.domain.Game;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -14,6 +16,13 @@ import java.util.Optional;
 
 public interface GameJpaRepository extends JpaRepository<Game, Long> {
     List<Game> findByGenreIgnoreCase(String genre, Sort sort);
+
+    @Query("""
+            select g from Game g
+            where (:genre is null or lower(g.genre) = lower(:genre))
+              and (:platform is null or lower(g.platform) = lower(:platform))
+            """)
+    Page<Game> findPage(@Param("genre") String genre, @Param("platform") String platform, Pageable pageable);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select g from Game g where g.id = :id")

@@ -1,0 +1,37 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-games
+      author: larionov
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - tableExists:
+                tableName: games
+      changes:
+        - createTable:
+            tableName: games
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints: {primaryKey: true, nullable: false}
+              - column:
+                  name: title
+                  type: varchar(255)
+                  constraints: {nullable: false}
+              - column:
+                  name: studio
+                  type: varchar(255)
+                  constraints: {nullable: false}
+              - column: {name: genre, type: varchar(255)}
+              - column:
+                  name: price
+                  type: numeric
+                  constraints: {nullable: false}
+              - column:
+                  name: release_year
+                  type: integer
+                  constraints: {nullable: false}
+              - column: {name: description, type: text}
+              - column: {name: platform, type: varchar(255)}

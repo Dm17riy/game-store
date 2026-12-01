@@ -4,6 +4,8 @@ import com.ua.gamestore.domain.Game;
 import com.ua.gamestore.repository.GameRepository;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +28,11 @@ public class JpaGameRepositoryAdapter implements GameRepository {
     @Override
     public List<Game> findAll() {
         return jpa.findAll(BY_ID);
+    }
+
+    @Override
+    public Page<Game> findPage(String genre, String platform, Pageable pageable) {
+        return jpa.findPage(genre, platform, pageable);
     }
 
     @Override

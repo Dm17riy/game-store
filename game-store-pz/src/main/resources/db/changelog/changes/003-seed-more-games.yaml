@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-seed-more-games
+      author: larionov
+      changes:
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: title, value: "Dave the Diver"}
+              - column: {name: studio, value: "Mintrocket"}
+              - column: {name: genre, value: "Пригоди"}
+              - column: {name: price, valueNumeric: 499}
+              - column: {name: release_year, valueNumeric: 2023}
+              - column: {name: description, value: "Занурення в море та керування рестораном"}
+              - column: {name: platform, value: "PC"}
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: title, value: "Balatro"}
+              - column: {name: studio, value: "LocalThunk"}
+              - column: {name: genre, value: "Роглайт"}
+              - column: {name: price, valueNumeric: 419}
+              - column: {name: release_year, valueNumeric: 2024}
+              - column: {name: description, value: "Комбінації покеру та джокери"}
+              - column: {name: platform, value: "Android"}

@@ -4,6 +4,11 @@ import com.ua.gamestore.domain.Game;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Sort;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +25,28 @@ public class InMemoryGameRepository implements GameRepository {
     @Override
     public List<Game> findAll() {
         return games.values().stream().sorted(Comparator.comparing(Game::id)).toList();
+    }
+
+    @Override
+    public Page<Game> findPage(String genre, String platform, Pageable pageable) {
+        Comparator<Game> comparator = (first, second) -> 0;
+        for (Sort.Order order : pageable.getSort()) {
+            Comparator<Game> byField = switch (order.getProperty()) {
+                case "title" -> Comparator.comparing(Game::title);
+                case "price" -> Comparator.comparing(Game::price);
+                case "releaseYear" -> Comparator.comparingInt(Game::releaseYear);
+                default -> Comparator.comparing(Game::id);
+            };
+            comparator = comparator.thenComparing(order.isAscending() ? byField : byField.reversed());
+        }
+        List<Game> matches = games.values().stream()
+                .filter(game -> genre == null || genre.equalsIgnoreCase(game.genre()))
+                .filter(game -> platform == null || platform.equalsIgnoreCase(game.platform()))
+                .sorted(comparator)
+                .toList();
+        int start = (int) Math.min(pageable.getOffset(), matches.size());
+        int end = start + Math.min(pageable.getPageSize(), matches.size() - start);
+        return new PageImpl<>(matches.subList(start, end), pageable, matches.size());
     }
 
     @Override
