@@ -68,3 +68,16 @@ curl.exe -i -X DELETE "$base/$id"
 ```
 
 Ціни наведено в гривнях.
+
+## Пагінація та SQL-запити (ПЗ 2.3)
+
+```powershell
+curl.exe -i 'http://localhost:8080/api/games/page?page=0&size=5&sort=price,desc'
+curl.exe -i 'http://localhost:8080/api/games/page?page=1&size=5&sort=price,desc'
+curl.exe -i 'http://localhost:8080/api/games/page?platform=PC&sort=title,asc'
+curl.exe -i 'http://localhost:8080/api/games/affordable'
+curl.exe -i 'http://localhost:8080/api/games/count-by-genre?genre=%D0%A0%D0%BE%D0%B3%D0%BB%D0%B0%D0%B9%D1%82'
+```
+
+`/affordable` читає SQL-view і повертає ігри ціною до 350 грн включно.
+`/count-by-genre` викликає збережену функцію PostgreSQL.

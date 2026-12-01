@@ -27,3 +27,33 @@ API доступне за адресою `http://localhost:8080/api/games`. У [
 ```powershell
 .\mvnw.cmd test
 ```
+
+## PostgreSQL і Liquibase (ГЗ 2.1, 2.2 та ПЗ 2.3)
+
+Перед запуском застосунку підніміть PostgreSQL з папки `game-store-pz`.
+
+```powershell
+docker compose up -d
+.\mvnw.cmd spring-boot:run
+```
+
+Liquibase створює таблицю `games` і додає 20 ігор двома наборами початкових даних
+на чистій БД. Hibernate перевіряє схему в режимі `validate`. Liquibase зберігає
+контрольну суму кожного застосованого changeSet у `DATABASECHANGELOG`. Якщо
+відредагувати застосований changeSet, перевірка контрольної суми зупинить запуск.
+Зміни схеми або даних додаються новим changeSet.
+
+Для локальної перевірки збереження створіть гру через API, перезапустіть
+застосунок і прочитайте її за тим самим ID. Перевірити таблицю та список міграцій
+можна через psql.
+
+```powershell
+docker compose exec postgres psql -U game_store -d game_store -c 'SELECT id, title FROM games ORDER BY id;'
+docker compose exec postgres psql -U game_store -d game_store -c 'SELECT id, author FROM databasechangelog ORDER BY orderexecuted;'
+```
+
+Для запуску каталогу без БД використайте профіль `inmemory`.
+
+```powershell
+.\mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=inmemory'
+```

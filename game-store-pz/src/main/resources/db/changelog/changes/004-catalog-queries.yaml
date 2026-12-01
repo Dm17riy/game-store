@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-affordable-games
+      author: larionov
+      changes:
+        - createView:
+            viewName: affordable_games
+            selectQuery: SELECT id, title, studio, genre, price, release_year, description, platform FROM games WHERE price <= 350
+  - changeSet:
+      id: 004-genre-game-count
+      author: larionov
+      changes:
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE FUNCTION game_count_by_genre(category text)
+              RETURNS bigint
+              LANGUAGE sql STABLE
+              AS $$
+                  SELECT count(*) FROM games WHERE lower(genre) = lower(category)
+              $$;
