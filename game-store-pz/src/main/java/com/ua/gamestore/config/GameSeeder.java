@@ -4,11 +4,13 @@ import com.ua.gamestore.domain.Game;
 import com.ua.gamestore.repository.GameRepository;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 
 @Component
+@Profile("inmemory")
 public class GameSeeder implements ApplicationRunner {
     private final GameRepository repository;
 

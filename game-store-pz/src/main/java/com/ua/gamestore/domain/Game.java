@@ -1,16 +1,34 @@
 package com.ua.gamestore.domain;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import java.math.BigDecimal;
 
+@Entity
+@Table(name = "games")
 public class Game {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(nullable = false)
     private String title;
+    @Column(nullable = false)
     private String studio;
     private String genre;
+    @Column(nullable = false, columnDefinition = "numeric")
     private BigDecimal price;
     private int releaseYear;
+    @Column(columnDefinition = "text")
     private String description;
     private String platform;
+
+    protected Game() {
+    }
 
     public Game(Long id, String title, String studio, String genre,
                 BigDecimal price, int releaseYear, String description) {
