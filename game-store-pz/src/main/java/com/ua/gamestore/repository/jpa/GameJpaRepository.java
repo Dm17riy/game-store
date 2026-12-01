@@ -30,6 +30,13 @@ public interface GameJpaRepository extends JpaRepository<Game, Long> {
     @Query(value = "select game_count_by_genre(:genre)", nativeQuery = true)
     long countByGenreFunction(@Param("genre") String genre);
 
+    @Query(value = """
+            select * from games
+            where search_vector @@ plainto_tsquery('simple', :query)
+            order by ts_rank(search_vector, plainto_tsquery('simple', :query)) desc, id
+            """, nativeQuery = true)
+    List<Game> searchFullText(@Param("query") String query);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select g from Game g where g.id = :id")
     Optional<Game> findForUpdate(@Param("id") Long id);

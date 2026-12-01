@@ -1,10 +1,11 @@
 # Game Store
 
-Каталог ігор на Spring Boot. Потрібна Java 21. Дані зберігаються в пам’яті.
+Каталог ігор на Spring Boot. Потрібна Java 21. Каталог зберігається у PostgreSQL, відгуки — у MongoDB.
 
 Запуск із папки `game-store-pz` у PowerShell.
 
 ```powershell
+docker compose up -d
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -30,12 +31,7 @@ API доступне за адресою `http://localhost:8080/api/games`. У [
 
 ## PostgreSQL і Liquibase (ГЗ 2.1, 2.2 та ПЗ 2.3)
 
-Перед запуском застосунку підніміть PostgreSQL з папки `game-store-pz`.
-
-```powershell
-docker compose up -d
-.\mvnw.cmd spring-boot:run
-```
+PostgreSQL та MongoDB запускаються з `docker-compose.yml`.
 
 Liquibase створює таблицю `games` і додає 20 ігор двома наборами початкових даних
 на чистій БД. Hibernate перевіряє схему в режимі `validate`. Liquibase зберігає
@@ -57,3 +53,19 @@ docker compose exec postgres psql -U game_store -d game_store -c 'SELECT id, aut
 ```powershell
 .\mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=inmemory'
 ```
+
+## Повнотекстовий пошук і відгуки (ГЗ 2.4)
+
+`GET /api/games/search?q=...` шукає за словами в назві й описі.
+PostgreSQL оновлює `tsvector` тригером після змін назви чи опису. GIN-індекс
+підтримує оператор `@@`, а `ts_rank` визначає порядок результатів.
+
+Відгук зберігається одним документом MongoDB. Для читання списку відгуків
+достатньо `gameId`, а поля документа можна розширювати незалежно від схеми ігор.
+Перед операцією з відгуком сервіс перевіряє наявність гри в PostgreSQL.
+Спільної транзакції між сховищами немає. Після видалення гри її документи
+залишаються в MongoDB, а API відгуків для цього ID повертає `404`.
+
+`GamePersistenceTest` використовує PostgreSQL та MongoDB через Testcontainers
+і перед кожним тестом очищує обидва сховища. Без Docker запускаються модульні
+й MVC-тести, а контейнерні тести пропускаються.

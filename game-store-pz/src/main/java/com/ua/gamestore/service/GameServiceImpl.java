@@ -67,6 +67,14 @@ public class GameServiceImpl implements GameService {
         return PageDto.from(repository.findPage(filter(genre), filter(platform), stablePage).map(mapper::toCard));
     }
 
+    @Override
+    public List<GameCardDto> search(String query) {
+        if (query.isBlank()) {
+            return List.of();
+        }
+        return repository.search(query.strip()).stream().map(mapper::toCard).toList();
+    }
+
     private static String filter(String value) {
         return value == null || value.isBlank() ? null : value.strip();
     }

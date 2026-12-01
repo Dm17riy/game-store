@@ -2,15 +2,16 @@ package com.ua.gamestore.repository;
 
 import com.ua.gamestore.domain.Game;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Sort;
-
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -21,6 +22,24 @@ import java.util.concurrent.atomic.AtomicLong;
 public class InMemoryGameRepository implements GameRepository {
     private final Map<Long, Game> games = new ConcurrentHashMap<>();
     private final AtomicLong sequence = new AtomicLong();
+
+    @Override
+    public List<Game> search(String query) {
+        List<String> terms = words(query);
+        if (terms.isEmpty()) {
+            return List.of();
+        }
+        return findAll().stream()
+                .filter(game -> words(game.title() + " " + (game.description() == null ? "" : game.description()))
+                        .containsAll(terms))
+                .toList();
+    }
+
+    private static List<String> words(String text) {
+        return Arrays.stream(text.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+"))
+                .filter(word -> !word.isEmpty())
+                .toList();
+    }
 
     @Override
     public List<Game> findAll() {

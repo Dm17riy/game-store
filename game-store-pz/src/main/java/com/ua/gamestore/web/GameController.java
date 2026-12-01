@@ -43,6 +43,11 @@ public class GameController {
         return service.findPage(genre, platform, pageable);
     }
 
+    @GetMapping("/search")
+    public List<GameCardDto> search(@RequestParam("q") String query) {
+        return service.search(query);
+    }
+
     @GetMapping("/{id}")
     public GameDetailDto findById(@PathVariable("id") Long id) {
         return service.findById(id);

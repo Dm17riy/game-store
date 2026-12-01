@@ -7,3 +7,5 @@ databaseChangeLog:
       file: db/changelog/changes/003-seed-more-games.yaml
   - include:
       file: db/changelog/changes/004-catalog-queries.yaml
+  - include:
+      file: db/changelog/changes/005-game-search.yaml

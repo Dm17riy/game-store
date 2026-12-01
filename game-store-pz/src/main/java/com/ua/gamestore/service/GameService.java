@@ -12,6 +12,8 @@ import java.util.List;
 public interface GameService {
     List<GameCardDto> findAll();
 
+    List<GameCardDto> search(String query);
+
     PageDto<GameCardDto> findPage(String genre, String platform, Pageable pageable);
 
     List<GameCardDto> findAll(String genre);

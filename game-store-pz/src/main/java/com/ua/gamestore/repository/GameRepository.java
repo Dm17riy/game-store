@@ -11,6 +11,8 @@ import java.util.Optional;
 public interface GameRepository {
     List<Game> findAll();
 
+    List<Game> search(String query);
+
     Page<Game> findPage(String genre, String platform, Pageable pageable);
 
     List<Game> findByGenre(String genre);

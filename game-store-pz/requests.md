@@ -11,7 +11,7 @@ curl.exe -i http://localhost:8080/api/games/1
 curl.exe -i http://localhost:8080/api/games/999
 ```
 
-Перший запит повертає `200 OK` і п’ять стартових ігор, другий — `200 OK`
+Перший запит повертає `200 OK` і стартові ігри, другий — `200 OK`
 і деталі Hollow Knight, третій — `404 Not Found`.
 
 ## Фільтр за жанром
@@ -81,3 +81,21 @@ curl.exe -i 'http://localhost:8080/api/games/count-by-genre?genre=%D0%A0%D0%BE%D
 
 `/affordable` читає SQL-view і повертає ігри ціною до 350 грн включно.
 `/count-by-genre` викликає збережену функцію PostgreSQL.
+
+## Пошук і відгуки (ГЗ 2.4)
+
+У прикладі `1` — ID наявної гри.
+
+```powershell
+curl.exe -i 'http://localhost:8080/api/games/search?q=Hollow'
+$reviews = 'http://localhost:8080/api/games/1/reviews'
+$review = @{ author = 'Ira'; rating = 5; text = 'Great combat' }
+$created = $review | ConvertTo-Json -Compress | curl.exe -fsS -H 'Content-Type: application/json' --data-binary '@-' $reviews
+if ($LASTEXITCODE -ne 0) { throw 'Не вдалося додати відгук.' }
+$reviewId = ($created | ConvertFrom-Json).id
+curl.exe -i $reviews
+curl.exe -i "$reviews/$reviewId"
+$review.rating = 4
+$review | ConvertTo-Json -Compress | curl.exe -i -X PUT -H 'Content-Type: application/json' --data-binary '@-' "$reviews/$reviewId"
+curl.exe -i -X DELETE "$reviews/$reviewId"
+```

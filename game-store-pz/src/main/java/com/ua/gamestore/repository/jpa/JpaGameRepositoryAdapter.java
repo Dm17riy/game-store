@@ -21,6 +21,11 @@ public class JpaGameRepositoryAdapter implements GameRepository {
 
     private final GameJpaRepository jpa;
 
+    @Override
+    public List<Game> search(String query) {
+        return jpa.searchFullText(query);
+    }
+
     public JpaGameRepositoryAdapter(GameJpaRepository jpa) {
         this.jpa = jpa;
     }

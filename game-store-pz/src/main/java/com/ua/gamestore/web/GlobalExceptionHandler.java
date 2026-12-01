@@ -1,6 +1,7 @@
 package com.ua.gamestore.web;
 
 import com.ua.gamestore.exception.GameNotFoundException;
+import com.ua.gamestore.exception.ReviewNotFoundException;
 import com.ua.gamestore.web.dto.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -12,9 +13,9 @@ import java.util.List;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    @ExceptionHandler(GameNotFoundException.class)
+    @ExceptionHandler({GameNotFoundException.class, ReviewNotFoundException.class})
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ErrorResponse handleNotFound(GameNotFoundException exception) {
+    public ErrorResponse handleNotFound(RuntimeException exception) {
         return new ErrorResponse(404, "Not Found", exception.getMessage(), List.of());
     }
 
