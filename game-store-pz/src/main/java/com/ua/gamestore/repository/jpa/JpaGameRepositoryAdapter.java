@@ -37,7 +37,7 @@ public class JpaGameRepositoryAdapter implements GameRepository {
 
     @Override
     public Page<Game> findPage(String genre, String platform, Pageable pageable) {
-        return jpa.findPage(genre, platform, pageable);
+        return jpa.findPage(genre == null ? "" : genre, platform == null ? "" : platform, pageable);
     }
 
     @Override

@@ -19,8 +19,8 @@ public interface GameJpaRepository extends JpaRepository<Game, Long> {
 
     @Query("""
             select g from Game g
-            where (:genre is null or lower(g.genre) = lower(:genre))
-              and (:platform is null or lower(g.platform) = lower(:platform))
+            where (:genre = '' or lower(g.genre) = lower(:genre))
+              and (:platform = '' or lower(g.platform) = lower(:platform))
             """)
     Page<Game> findPage(@Param("genre") String genre, @Param("platform") String platform, Pageable pageable);
 
