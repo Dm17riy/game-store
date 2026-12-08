@@ -99,3 +99,13 @@ $review.rating = 4
 $review | ConvertTo-Json -Compress | curl.exe -i -X PUT -H 'Content-Type: application/json' --data-binary '@-' "$reviews/$reviewId"
 curl.exe -i -X DELETE "$reviews/$reviewId"
 ```
+
+## Перевірка запитів каталогу (ПЗ 2.5)
+
+```powershell
+curl.exe -i 'http://localhost:8080/api/games/page?page=0&size=5&sort=title,asc'
+curl.exe -i 'http://localhost:8080/api/games/page?page=1&size=5&sort=title,asc'
+curl.exe -i 'http://localhost:8080/api/games/page?platform=PC&sort=price,desc'
+curl.exe -i 'http://localhost:8080/api/games/search?q=Hollow'
+curl.exe -i 'http://localhost:8080/api/games/search?q=Hollow%20Knight'
+```
