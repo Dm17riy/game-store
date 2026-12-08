@@ -5,6 +5,7 @@ import com.ua.gamestore.exception.GameNotFoundException;
 import com.ua.gamestore.exception.ReviewNotFoundException;
 import com.ua.gamestore.repository.GameRepository;
 import com.ua.gamestore.repository.mongo.ReviewRepository;
+import com.ua.gamestore.web.dto.ReplyRequest;
 import com.ua.gamestore.web.dto.ReviewDto;
 import com.ua.gamestore.web.dto.ReviewRequest;
 import org.springframework.context.annotation.Profile;
@@ -33,9 +34,12 @@ public class ReviewService {
         this.mongo = mongo;
     }
 
-    public List<ReviewDto> findAll(Long gameId) {
+    public List<ReviewDto> findAll(Long gameId, String replyAuthor) {
         requireGame(gameId);
-        return reviews.findByGameIdOrderByCreatedAtDescIdDesc(gameId).stream().map(ReviewDto::from).toList();
+        List<Review> matches = replyAuthor == null || replyAuthor.isBlank()
+                ? reviews.findByGameIdOrderByCreatedAtDescIdDesc(gameId)
+                : reviews.findByGameIdAndReplies_AuthorIgnoreCaseOrderByCreatedAtDescIdDesc(gameId, replyAuthor.strip());
+        return matches.stream().map(ReviewDto::from).toList();
     }
 
     public ReviewDto findById(Long gameId, String reviewId) {
@@ -48,15 +52,25 @@ public class ReviewService {
     public ReviewDto create(Long gameId, ReviewRequest request) {
         requireGame(gameId);
         Review review = new Review(UUID.randomUUID().toString(), gameId, request.author().strip(), request.rating(),
-                request.text().strip(), Instant.now());
+                request.text().strip(), Instant.now(), List.of());
         return ReviewDto.from(reviews.insert(review));
     }
 
     public ReviewDto update(Long gameId, String reviewId, ReviewRequest request) {
         requireGame(gameId);
-        Query query = Query.query(Criteria.where("id").is(reviewId).and("gameId").is(gameId));
         Update changes = new Update().set("author", request.author().strip())
                 .set("rating", request.rating()).set("text", request.text().strip());
+        return modify(gameId, reviewId, changes);
+    }
+
+    public ReviewDto addReply(Long gameId, String reviewId, ReplyRequest request) {
+        requireGame(gameId);
+        var reply = new Review.Reply(request.author().strip(), request.text().strip(), Instant.now());
+        return modify(gameId, reviewId, new Update().push("replies", reply));
+    }
+
+    private ReviewDto modify(Long gameId, String reviewId, Update changes) {
+        Query query = Query.query(Criteria.where("id").is(reviewId).and("gameId").is(gameId));
         Review review = mongo.findAndModify(query, changes, FindAndModifyOptions.options().returnNew(true), Review.class);
         return Optional.ofNullable(review).map(ReviewDto::from)
                 .orElseThrow(() -> new ReviewNotFoundException(reviewId));

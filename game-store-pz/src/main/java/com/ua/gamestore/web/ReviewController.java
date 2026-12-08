@@ -1,6 +1,7 @@
 package com.ua.gamestore.web;
 
 import com.ua.gamestore.service.ReviewService;
+import com.ua.gamestore.web.dto.ReplyRequest;
 import com.ua.gamestore.web.dto.ReviewDto;
 import com.ua.gamestore.web.dto.ReviewRequest;
 import jakarta.validation.Valid;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -29,8 +31,9 @@ public class ReviewController {
     }
 
     @GetMapping
-    public List<ReviewDto> findAll(@PathVariable("gameId") Long gameId) {
-        return reviews.findAll(gameId);
+    public List<ReviewDto> findAll(@PathVariable("gameId") Long gameId,
+                                      @RequestParam(name = "replyAuthor", required = false) String replyAuthor) {
+        return reviews.findAll(gameId, replyAuthor);
     }
 
     @GetMapping("/{reviewId}")
@@ -48,6 +51,13 @@ public class ReviewController {
     public ReviewDto update(@PathVariable("gameId") Long gameId, @PathVariable("reviewId") String reviewId,
                             @Valid @RequestBody ReviewRequest request) {
         return reviews.update(gameId, reviewId, request);
+    }
+
+    @PostMapping("/{reviewId}/replies")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ReviewDto addReply(@PathVariable("gameId") Long gameId, @PathVariable("reviewId") String reviewId,
+                              @Valid @RequestBody ReplyRequest request) {
+        return reviews.addReply(gameId, reviewId, request);
     }
 
     @DeleteMapping("/{reviewId}")

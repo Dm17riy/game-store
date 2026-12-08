@@ -109,3 +109,22 @@ curl.exe -i 'http://localhost:8080/api/games/page?platform=PC&sort=price,desc'
 curl.exe -i 'http://localhost:8080/api/games/search?q=Hollow'
 curl.exe -i 'http://localhost:8080/api/games/search?q=Hollow%20Knight'
 ```
+
+## Відгуки та вкладені відповіді (ПЗ 2.6)
+
+У прикладі `1` — ID наявної гри. Для останнього запиту виберіть ID, якого немає в каталозі.
+
+```powershell
+$reviews = 'http://localhost:8080/api/games/1/reviews'
+$review = @{ author = 'Ira'; rating = 5; text = 'Great combat' }
+$created = $review | ConvertTo-Json -Compress | curl.exe -fsS -H 'Content-Type: application/json' --data-binary '@-' $reviews
+if ($LASTEXITCODE -ne 0) { throw 'Не вдалося додати відгук.' }
+$reviewId = ($created | ConvertFrom-Json).id
+$reply = @{ author = 'Alex'; text = 'Agreed' }
+$reply | ConvertTo-Json -Compress | curl.exe -i -H 'Content-Type: application/json' --data-binary '@-' "$reviews/$reviewId/replies"
+curl.exe -i $reviews
+curl.exe -i "${reviews}?replyAuthor=Alex"
+$review | ConvertTo-Json -Compress | curl.exe -i -H 'Content-Type: application/json' --data-binary '@-' 'http://localhost:8080/api/games/999999/reviews'
+$review.text = ''
+$review | ConvertTo-Json -Compress | curl.exe -i -H 'Content-Type: application/json' --data-binary '@-' $reviews
+```

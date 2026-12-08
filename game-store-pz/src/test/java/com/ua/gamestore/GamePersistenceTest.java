@@ -1,6 +1,7 @@
 package com.ua.gamestore;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ua.gamestore.domain.Review;
 import com.ua.gamestore.repository.jpa.GameJpaRepository;
 import com.ua.gamestore.repository.mongo.ReviewRepository;
 import com.ua.gamestore.service.GameService;
@@ -18,6 +19,8 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -177,7 +180,53 @@ class GamePersistenceTest {
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.details[0]").exists());
+        mvc.perform(post("/api/games/" + game.id() + "/reviews").contentType("application/json")
+                        .content("""
+                                {"author":"Ira","rating":5,"text":" "}
+                                """))
+                .andExpect(status().isBadRequest());
         assertThat(reviews.count()).isZero();
+    }
+
+    @Test
+    void repliesAreEmbeddedAndFilterableWithinTheGame() throws Exception {
+        var game = games.create(request("Hades"));
+        var otherGame = games.create(request("Hades II"));
+        String url = "/api/games/" + game.id() + "/reviews";
+
+        reviews.insert(new Review("older", game.id(), "Ira", 5, "Great combat",
+                Instant.parse("2026-01-01T00:00:00Z"), List.of()));
+        reviews.insert(new Review("newer", game.id(), "Mia", 4, "Great story",
+                Instant.parse("2026-01-02T00:00:00Z"), List.of()));
+        reviews.insert(new Review("other", otherGame.id(), "Ira", 5, "Another game",
+                Instant.parse("2026-01-03T00:00:00Z"), List.of(
+                        new Review.Reply("Alex", "Agreed", Instant.parse("2026-01-03T01:00:00Z")))));
+
+        mvc.perform(get(url))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("newer"))
+                .andExpect(jsonPath("$[1].id").value("older"));
+
+        String reply = """
+                {"author":"Alex","text":"I liked the combat too"}
+                """;
+        mvc.perform(post(url + "/older/replies").contentType("application/json").content(reply))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.replies[0].author").value("Alex"));
+
+        var saved = reviews.findById("older").orElseThrow();
+        assertThat(saved.replies()).extracting(Review.Reply::text).containsExactly("I liked the combat too");
+        mvc.perform(get(url).param("replyAuthor", "alex"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value("older"));
+        mvc.perform(post(url + "/other/replies").contentType("application/json").content(reply))
+                .andExpect(status().isNotFound());
+        mvc.perform(post(url + "/older/replies").contentType("application/json")
+                        .content("""
+                                {"author":"Alex","text":" "}
+                                """))
+                .andExpect(status().isBadRequest());
     }
 
     private static GameRequest request(String title) {
