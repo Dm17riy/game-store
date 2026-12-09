@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -44,8 +45,14 @@ public class GameController {
     }
 
     @GetMapping("/search")
-    public List<GameCardDto> search(@RequestParam("q") String query) {
-        return service.search(query);
+    public List<GameCardDto> search(@RequestParam("q") String query,
+                                   @RequestParam(name = "mode", defaultValue = "postgres") String mode) {
+        return switch (mode) {
+            case "postgres" -> service.search(query);
+            case "opensearch" -> service.searchExternal(query);
+            default -> throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Unsupported search mode");
+        };
     }
 
     @GetMapping("/{id}")

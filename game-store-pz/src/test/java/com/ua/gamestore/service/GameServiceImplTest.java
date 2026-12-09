@@ -24,7 +24,7 @@ import static org.mockito.Mockito.when;
 class GameServiceImplTest {
     private final GameRepository repository = mock(GameRepository.class);
     private final GameMapper mapper = mock(GameMapper.class);
-    private final GameService service = new GameServiceImpl(repository, mapper);
+    private final GameService service = new GameServiceImpl(repository, mapper, Optional.empty());
     private final GameRequest request = new GameRequest("Hades", "Supergiant Games",
             "Roguelite", new BigDecimal("499.00"), 2020, "Escape the Underworld.", "PC");
 

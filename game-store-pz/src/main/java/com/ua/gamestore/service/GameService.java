@@ -14,6 +14,8 @@ public interface GameService {
 
     List<GameCardDto> search(String query);
 
+    List<GameCardDto> searchExternal(String query);
+
     PageDto<GameCardDto> findPage(String genre, String platform, Pageable pageable);
 
     List<GameCardDto> findAll(String genre);

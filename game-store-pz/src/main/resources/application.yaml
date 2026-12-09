@@ -12,3 +12,10 @@ spring:
   data:
     mongodb:
       uri: ${MONGODB_URI:mongodb://localhost:${MONGO_PORT:27017}/game_store}
+
+gamestore:
+  opensearch:
+    enabled: ${OPENSEARCH_ENABLED:false}
+    host: ${OPENSEARCH_HOST:localhost}
+    port: ${OPENSEARCH_PORT:9200}
+    scheme: ${OPENSEARCH_SCHEME:http}

@@ -128,3 +128,14 @@ $review | ConvertTo-Json -Compress | curl.exe -i -H 'Content-Type: application/j
 $review.text = ''
 $review | ConvertTo-Json -Compress | curl.exe -i -H 'Content-Type: application/json' --data-binary '@-' $reviews
 ```
+
+## Пошук OpenSearch (ГЗ 3.1)
+
+Після запуску застосунку з `OPENSEARCH_ENABLED=true`:
+
+```powershell
+curl.exe -fsS 'http://localhost:9200/_cluster/health'
+curl.exe -fsS 'http://localhost:9200/games/_count'
+curl.exe -fsS 'http://localhost:8080/api/games/search?mode=opensearch&q=Hollow'
+curl.exe -G -fsS 'http://localhost:8080/api/games/search' --data-urlencode 'mode=opensearch' --data-urlencode 'q=підземного'
+```
